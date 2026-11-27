@@ -215,7 +215,11 @@ private:
      * Deletes all nodes from the red-black tree.
      */
     void delete_tree(Node<K, V> *n) {
-        // TODO
+        if(n == nullptr)
+            return;
+        delete_tree(n->right);
+        delete_tree(n->left);
+        delete n;
     }
 
     /**
@@ -232,22 +236,49 @@ private:
      * Left-rotate method described on p. 313 of CLRS.
      */
     void left_rotate(Node<K, V> *x) {
-        // TODO
+        Node<K,V> *y = x->right;
+        x->right = y->left;
+        if (y->left != nullptr)
+            y->left->parent = x;
+        y->parent = x->parent;
+        if (x->parent == nullptr)
+            root_ = y;
+        else if (x == x->parent->left)
+            x->parent->left = y;
+        else 
+        x->parent->right = y;
+        y->left = x;
+        x->parent = y;
     }
 
     /**
      * Right-rotate method described on p. 313 of CLRS.
      */
     void right_rotate(Node<K, V> *x) {
-        // TODO
+        Node<K,V> *y = x->left;
+        x->left = y->right;
+        if (y->right != nullptr)
+            y->right->parent = x;
+        y->parent = x->parent;
+        if (x->parent == nullptr)
+            root_ = y;
+        else if (x == x->parent->right)
+            x->parent->right = y;
+        else 
+        x->parent->left = y;
+        y->right = x;
+        x->parent = y;
     }
+    
 
     /**
      * Returns the height of the red-black tree starting at node.
      * A null node starts at height -1.
      */
     int height(Node<K, V> *node) const {
-        // TODO
+        if (node == nullptr)
+            return -1;
+        return 1 + std::max(height(node->right), height(node->left));
     }
 
     /**
@@ -255,7 +286,14 @@ private:
      * For this method, a leaf is a non-null node that has no children.
      */
     size_t leaf_count(Node<K, V> *node) const {
-        // TODO
+        if(node == nullptr){
+            return 0;
+        }
+        
+        if(node->left == nullptr && node->right == nullptr)
+            return 1;
+        return leaf_count(node->right) + leaf_count(node->left);
+
     }
 
     /**
@@ -264,14 +302,26 @@ private:
      * An internal node has at least one child.
      */
     size_t internal_node_count(Node<K, V> *node) const {
-        // TODO
+        if(node == nullptr){
+            return 0;
+        }
+        if(node->left == nullptr && node->right == nullptr)
+            return 0;
+        return 1 + internal_node_count(node->right) + internal_node_count(node->left);
+
     }
 
     /**
      * Helper method to assist in the computation of tree diameter.
      */
     size_t diameter(Node<K, V> *node) const {
-        // TODO
+        if (node == nullptr)
+            return 0;
+        
+        size_t middle = height(node->right) + height(node->left) + 2;
+        size_t right = diameter(node->right);
+        size_t left = diameter(node->left);
+        return std::max(middle,std::max(right,left));
     }
 
     /**
