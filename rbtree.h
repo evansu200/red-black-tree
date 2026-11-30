@@ -89,7 +89,33 @@ public:
      */
     void insert(const K &key, const V &value) {
         Node<K, V> *x = root_, *y = nullptr;
-        // TODO
+        while(x != nullptr){
+            y = x;       
+            if(x->key() > key){
+                x = x->left;
+            }
+            else if(x->key() < key){
+                x = x->right;
+            }
+            else{ // Must mean duplicate.
+                std::ostringstream msg;
+                msg << "Attempt to insert duplicate key '" << key << "'.";
+                throw tree_exception(msg.str());
+            }
+        }
+        Node<K,V> *z = new Node<K,V>(key, value);
+        z->parent = y;
+        if(y == nullptr){
+            root_ = z;
+        } 
+        else if(key < y->key()){
+            y->left = z;
+        }
+        else{
+            y->right = z;
+        }
+        size_ += 1;
+        insert_fixup(z);
     }
 
     /**
@@ -225,12 +251,56 @@ private:
     /**
      * Fixup method described on p. 316 of CLRS.
      */
-    void insert_fixup(Node<K, V> *z) {
-        // TODO
+    void insert_fixup(Node<K, V> *z) {     
+        while(z->parent != nullptr && z->parent->color == RED){
+            Node<K,V> *p = z->parent;
+            Node<K,V> *gp = p->parent;
+            if(gp->left == p){ // Parent is left child
+                Node<K,V> *u = gp->right;
+                if(u != nullptr && u->color == RED){ // Case 1
+                    p->color = BLACK;
+                    u->color = BLACK;
+                    gp->color = RED;
+                    z = gp; 
+                } 
+                else{
+                    if(p->right == z){ // Case 2a
+                        z = p;
+                        left_rotate(z);
 
-        // Last line below
+                        p = z->parent;
+                        gp = p->parent;
+                    }                   
+                    p->color = BLACK; //Case 3a
+                    gp->color = RED;
+                    right_rotate(gp);
+                }
+            } 
+            else{ // Parent is left child
+                Node<K,V> *u = gp->left;
+                if(u != nullptr && u->color == RED){ // Case 1
+                    p->color = BLACK;
+                    u->color = BLACK;
+                    gp->color = RED;
+                    z = gp;
+                } 
+                else{
+                    if(p->left == z){ //Case 2b
+                        z = p;
+                        right_rotate(z);
+
+                        p = z->parent;
+                        gp = p->parent;
+                    }  
+                    p->color = BLACK; //Case 3b
+                    gp->color = RED;
+                    left_rotate(gp);
+                }
+            }
+        } 
         root_->color = BLACK;
     }
+
 
     /**
      * Left-rotate method described on p. 313 of CLRS.
@@ -329,7 +399,13 @@ private:
      * Width is defined as the number of nodes residing at a level.
      */
     size_t width(Node<K, V> *node, size_t level) const {
-        // TODO
+        if (node == nullptr) {
+            return 0;
+        }
+        if (level == 0) {
+            return 1;
+        }
+        return width(node->left, level - 1) + width(node->right, level - 1);
     }
 
     size_t null_count() const {
@@ -341,7 +417,10 @@ private:
      * node.
      */
     size_t null_count(Node<K, V> *node) const {
-        // TODO
+        if(node == nullptr){
+            return 1;
+        }
+        return null_count(node->left) + null_count(node->right);
     }
 
     size_t sum_levels() const {
@@ -360,7 +439,10 @@ private:
      * has sum 1*0 + 2*1 + 1*2 = 4.
      */
     size_t sum_levels(Node<K, V> *node, size_t level) const {
-        // TODO
+        if (node == nullptr) {
+            return 0;
+        }
+        return level + sum_levels(node->left, level+1) + sum_levels(node->right, level+1);
     }
 
     size_t sum_null_levels() const {
@@ -381,7 +463,10 @@ private:
      * has sum 3*2 + 2*3 = 12.
      */
     size_t sum_null_levels(Node<K, V> *node, size_t level) const {
-        // TODO
+        if(node == nullptr){
+            return level;
+        }
+        return sum_null_levels(node->left, level+1) + sum_null_levels(node->right, level+1);
     }
 };
 
